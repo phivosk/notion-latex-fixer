@@ -1,9 +1,14 @@
-console.log("Notion LaTeX Fixer loaded. Press Alt + M to convert the next equation.");
+console.log("Notion LaTeX Fixer loaded. Press Alt + M or use the extension.");
 
 document.addEventListener('keydown', function(e) {
-    // Raccourci : Alt + M
     if (e.altKey && e.key === 'm') {
         e.preventDefault();
+        processNextEquation();
+    }
+});
+
+chrome.runtime.onMessage.addListener(function(request, sender, sendResponse) {
+    if (request.action === "convert_latex") {
         processNextEquation();
     }
 });
@@ -30,7 +35,9 @@ function processNextEquation() {
             selection.removeAllRanges();
             selection.addRange(range);
             
-            node.parentElement.focus();
+            if (node.parentElement) {
+                node.parentElement.focus();
+            }
 
             const shortcutEvent = new KeyboardEvent('keydown', {
                 key: 'e',
@@ -58,7 +65,7 @@ function processNextEquation() {
                 }, 100); 
             }, 50);
 
-            return; 
+            return;
         }
     }
     
